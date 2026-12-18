@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lanternfall — Guardians of the Ninth Tide</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<canvas id="emberCanvas" aria-hidden="true"></canvas>
+<div id="app">
+  <header id="topBar">
+    <div class="brand"><span class="brandMark">✦</span> LANTERNFALL</div>
+    <nav id="topNav">
+      <button data-nav="cover">Title</button>
+      <button data-nav="map">Campaign Map</button>
+      <button data-nav="collection">Card Codex · 48</button>
+      <button data-nav="deck">My Deck</button>
+      <button data-nav="rules">How to Play</button>
+      <button id="muteBtn" title="Toggle sound">♪ Sound On</button>
+    </nav>
+    <div id="runStats"></div>
+  </header>
+
+  <main>
+    <!-- ======= TITLE / COVER ======= -->
+    <section id="screen-cover" class="screen">
+      <div class="coverHero">
+        <div class="coverText">
+          <div class="eyebrow">A ROGUELIKE CARD DUEL IN TEN LANTERNS</div>
+          <h1 class="gameTitle">LANTERN<span>FALL</span></h1>
+          <p class="subtitle">Guardians of the Ninth Tide</p>
+          <p class="coverBlurb">The sky-whales have stopped singing and the harbour lanterns are going
+          dark, one by one. Command Ember, Tide, Verdant and Void guardians across three lanes,
+          read your rival's intent before it strikes, draft a deck that bends the tide —
+          and relight the ninth lantern before the Hollow Admiral takes the harbour.</p>
+          <div class="coverButtons">
+            <button id="startBtn" class="bigBtn primary">▶ Begin the Voyage</button>
+            <button id="continueBtn" class="bigBtn">Continue Campaign</button>
+            <button id="quickBtn" class="bigBtn">⚔ Quick Duel</button>
+          </div>
+          <div class="difficultyRow" role="radiogroup" aria-label="Difficulty">
+            <span>Difficulty</span>
+            <button class="diffBtn" data-diff="story">Story</button>
+            <button class="diffBtn selected" data-diff="standard">Standard</button>
+            <button class="diffBtn" data-diff="nightmare">Nightmare</button>
+          </div>
+          <div class="coverFeatures">
+            <div><b>48</b><small>original cards</small></div>
+            <div><b>4</b><small>factions</small></div>
+            <div><b>10</b><small>voyage nodes</small></div>
+            <div><b>12</b><small>relics to claim</small></div>
+            <div><b>3</b><small>lanes of war</small></div>
+          </div>
+        </div>
+        <div class="coverFan" id="coverFan" aria-hidden="true"></div>
+      </div>
+      <div class="coverStrip">
+        <div class="stripCard faction-ember"><h3>♨ Ember Court</h3><p>Burn, pierce and reckless bargains. Win fast or glow out.</p></div>
+        <div class="stripCard faction-tide"><h3>≈ Tidebound</h3><p>Shields, draw and patient tides that drown giants.</p></div>
+        <div class="stripCard faction-verdant"><h3>❦ Verdant Pact</h3><p>Growth, healing roots and guardians that refuse to fall.</p></div>
+        <div class="stripCard faction-void"><h3>☾ Void Choir</h3><p>Drain, echoes and songs sung from below the water.</p></div>
+      </div>
+    </section>
+
+    <!-- ======= CAMPAIGN MAP ======= -->
+    <section id="screen-map" class="screen hidden">
+      <div class="screenHead">
+        <h2>The Voyage of Ten Lanterns</h2>
+        <p>Choose your next harbour. Elites guard relics, shrines mend hull and heart, and the Hollow Admiral waits at the ninth tide.</p>
+      </div>
+      <div id="mapBoard"></div>
+      <div id="mapSide"></div>
+    </section>
+
+    <!-- ======= BATTLE ======= -->
+    <section id="screen-battle" class="screen hidden">
+      <div id="battleTable">
+        <div id="enemyZone" class="heroZone enemy"></div>
+        <div id="intentBar"></div>
+        <div class="laneRow" id="enemyLanes"></div>
+        <div id="midBar">
+          <div id="turnBanner"></div>
+          <div id="battleLog"></div>
+          <button id="endTurnBtn" class="bigBtn primary">End Turn ⏵</button>
+        </div>
+        <div class="laneRow" id="playerLanes"></div>
+        <div id="playerZone" class="heroZone player"></div>
+        <div id="handRow"></div>
+      </div>
+    </section>
+
+    <!-- ======= REWARD / DRAFT ======= -->
+    <section id="screen-reward" class="screen hidden">
+      <div class="screenHead">
+        <h2 id="rewardTitle">Spoils of the Tide</h2>
+        <p id="rewardText">Choose one card to add to your deck.</p>
+      </div>
+      <div id="rewardCards"></div>
+      <button id="skipRewardBtn" class="bigBtn">Skip — take 25 gold instead</button>
+    </section>
+
+    <!-- ======= CODEX ======= -->
+    <section id="screen-collection" class="screen hidden">
+      <div class="screenHead">
+        <h2>Card Codex — all 48 guardians &amp; rites</h2>
+        <div class="filterRow" id="codexFilters">
+          <button data-filter="all" class="selected">All</button>
+          <button data-filter="ember">♨ Ember</button>
+          <button data-filter="tide">≈ Tide</button>
+          <button data-filter="verdant">❦ Verdant</button>
+          <button data-filter="void">☾ Void</button>
+          <button data-filter="legendary">★ Legendary</button>
+        </div>
+      </div>
+      <div id="codexGrid"></div>
+    </section>
+
+    <!-- ======= DECK ======= -->
+    <section id="screen-deck" class="screen hidden">
+      <div class="screenHead"><h2>Your Deck</h2><p id="deckSummary"></p></div>
+      <div id="deckGrid"></div>
+    </section>
+
+    <!-- ======= RULES ======= -->
+    <section id="screen-rules" class="screen hidden">
+      <div class="screenHead"><h2>How to Play</h2></div>
+      <div class="rulesGrid">
+        <article><h3>1 · Light your lanterns</h3><p>You begin each duel with 3 lanterns (energy). Every turn your maximum grows by 1, up to 10, and refills. Cards cost lanterns shown in the glowing orb.</p></article>
+        <article><h3>2 · Hold three lanes</h3><p>Click a guardian in hand, then click an empty lane to deploy it. Spells glow gold: click one, then click its target — an enemy, an ally, or the rival keeper.</p></article>
+        <article><h3>3 · Strike with intent</h3><p>Guardians wake the turn after they arrive (Swift ones strike at once). Click a ready guardian, then a target. Defenders strike back. You must break <b>Guard</b> guardians before reaching the keeper behind them.</p></article>
+        <article><h3>4 · Read the omen</h3><p>The intent bar always shows what your rival plans next turn — cards it will play and where it will strike. Plan blocks, shields and lethal around it.</p></article>
+        <article><h3>5 · Keywords</h3><p><b>Guard</b> must be attacked first · <b>Swift</b> attacks immediately · <b>Shield</b> negates the first damage · <b>Drain</b> heals your keeper · <b>Pierce</b> spills excess damage to the keeper · <b>Thorns</b> wounds attackers.</p></article>
+        <article><h3>6 · The voyage</h3><p>Win duels to draft new cards, claim relics, rest at shrines and spend gold at harbours. Ten nodes stand between you and the Hollow Admiral. If your keeper falls, the lanterns go dark.</p></article>
+        <article><h3>Keyboard</h3><p><b>1–8</b> select a card in hand · <b>E</b> or <b>Space</b> end turn · <b>Esc</b> cancel selection · <b>M</b> mute.</p></article>
+        <article><h3>Winning</h3><p>Reduce the rival keeper to 0 health. Your score counts damage dealt, guardians felled, turns survived and lanterns relit.</p></article>
+      </div>
+    </section>
+
+    <!-- ======= END ======= -->
+    <section id="screen-end" class="screen hidden">
+      <div id="endPanel"></div>
+    </section>
+  </main>
+  <footer id="footBar">Lanternfall · an original card duel · every card, name and note of music made for this harbour · works fully offline</footer>
+</div>
+<div id="toast" class="hidden"></div>
+<div id="modal" class="hidden"><div id="modalCard"></div></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
